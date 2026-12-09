@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.1",
+  "scan_id": "s25_room_20261209_130304",
+  "room_bounds": {
+    "width": 5.48,
+    "height": 2.59,
+    "depth": 5.28,
+    "center_x": -1.583,
+    "center_z": 3.369,
+    "floor_y": -0.333
+  },
+  "alignment_yaw_deg": 12.5,
+  "objects": [
+    {
+      "id": "obj_001",
+      "label": "tv",
+      "confidence": 0.861,
+      "position": [
+        -1.525,
+        1.191,
+        5.235
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        1.335,
+        0.914,
+        0.15
+      ],
+      "source_frames": 3
+    },
+    {
+      "id": "obj_002",
+      "label": "chair",
+      "confidence": 0.747,
+      "position": [
+        -1.11,
+        -0.333,
+        2.411
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.641,
+        0.894,
+        0.42
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_003",
+      "label": "chair",
+      "confidence": 0.66,
+      "position": [
+        0.391,
+        -0.333,
+        1.406
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.455,
+        0.99,
+        0.42
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_004",
+      "label": "monitor",
+      "confidence": 0.622,
+      "position": [
+        -2.137,
+        0.517,
+        2.27
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.35,
+        0.603,
+        0.21
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_005",
+      "label": "monitor",
+      "confidence": 0.568,
+      "position": [
+        0.424,
+        0.317,
+        1.682
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.8,
+        0.198,
+        0.25
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_006",
+      "label": "chair",
+      "confidence": 0.53,
+      "position": [
+        -1.178,
+        -0.333,
+        3.821
+      ],
+      "yaw_deg": -180.0,
+      "size": [
+        0.724,
+        1.15,
+        0.42
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_007",
+      "label": "monitor",
+      "confidence": 0.49,
+      "position": [
+        0.334,
+        0.517,
+        2.153
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.533,
+        0.521,
+        0.166
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_008",
+      "label": "monitor",
+      "confidence": 0.355,
+      "position": [
+        -3.044,
+        0.494,
+        4.036
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.35,
+        0.4,
+        0.232
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_009",
+      "label": "desk",
+      "confidence": 0.284,
+      "position": [
+        -2.945,
+        -0.333,
+        3.892
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        1.2,
+        0.827,
+        0.65
+      ],
+      "source_frames": 1,
+      "inferred": true
+    },
+    {
+      "id": "obj_010",
+      "label": "desk",
+      "confidence": 0.498,
+      "position": [
+        -2.025,
+        -0.333,
+        2.135
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        1.2,
+        0.85,
+        0.65
+      ],
+      "source_frames": 1,
+      "inferred": true
+    },
+    {
+      "id": "obj_011",
+      "label": "desk",
+      "confidence": 0.392,
+      "position": [
+        0.3,
+        -0.333,
+        1.981
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        1.2,
+        0.85,
+        0.65
+      ],
+      "source_frames": 1,
+      "inferred": true
+    }
+  ]
+}

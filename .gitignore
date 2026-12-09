@@ -1,0 +1,27 @@
+# Python environment (re-create with: pip install -r AI_Pipeline/requirements.txt)
+.conda_env/
+__pycache__/
+*.pyc
+AI_Pipeline/.ultralytics/
+
+# Unity generated folders
+Unity_Project/[Ll]ibrary/
+Unity_Project/[Tt]emp/
+Unity_Project/[Ll]ogs/
+Unity_Project/[Oo]bj/
+Unity_Project/[Uu]ser[Ss]ettings/
+Unity_Project/.utmp/
+Unity_Project/*.csproj
+Unity_Project/*.sln
+*.pidb.meta
+*.pdb.meta
+
+# Build logs (the APK itself is kept so others can install it)
+Build/*.log
+
+# OS / editor
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

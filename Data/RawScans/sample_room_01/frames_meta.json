@@ -1,0 +1,33 @@
+{
+  "scan_id": "sample_room_01",
+  "device_model": "SM-S937N",
+  "depth_unit": "millimeters",
+  "frames": [
+    {
+      "frame_index": 0,
+      "rgb_file": "rgb_0000.jpg",
+      "depth_file": "depth_0000.png",
+      "image_width": 640,
+      "image_height": 411,
+      "intrinsics": {
+        "fx": 544.0,
+        "fy": 544.0,
+        "cx": 320.0,
+        "cy": 205.5
+      },
+      "camera_pose_unity": {
+        "position": [
+          0.0,
+          1.4,
+          0.0
+        ],
+        "rotation_xyzw": [
+          0.0871557,
+          0.0,
+          0.0,
+          0.9961947
+        ]
+      }
+    }
+  ]
+}

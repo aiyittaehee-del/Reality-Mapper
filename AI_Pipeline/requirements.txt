@@ -1,0 +1,10 @@
+# Project Reality Mapper - Lightweight Prototype AI Pipeline (Python 3.11)
+ultralytics>=8.3.0
+opencv-python>=4.9.0
+open3d>=0.18.0
+numpy>=1.26.0,<2.0.0
+
+# Optional lightweight HTTP upload server for M3 Wi-Fi transfer
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.12

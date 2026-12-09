@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Reality Mapper</title>
+<meta name="claude:search" content="A project report for a smartphone-to-3D room reconstruction prototype. It shows a real classroom photo beside the automatically generated low-poly Unity room, the processing pipeline, before-and-after detection results, a top-down floor plan, the tech stack and known limits. It reads like a printed technical poster or lab report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a school project report, read by a teacher, calm and exact
+   IDEA a scientific plate: specimen (the real photo) beside its drawn reconstruction, with numbered callouts
+   PICTURE real classroom photo -> generated low-poly Unity room, side by side, with the counts between
+   COLOUR white, ink #10131a, carmine #c1121f for what the AI got wrong/fixed, prussian #0b4f8a for the pipeline; night #0f1217
+   TYPE Literata / Noto Serif KR for titles, Noto Sans KR for text
+   LAYOUT title across the top, the photo/3D pair full width beneath; phone: title, photo, 3D, figures stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#5a6070,#9aa1b0);--line:light-dark(#dfe2e8,#2a2f3a);--panel:light-dark(#f5f6f8,#171b23);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb0ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Literata,"Noto Serif KR",serif;font-weight:700;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+img{max-width:100%;display:block;border-radius:6px}
+.lede{font-size:18px;color:var(--mute);margin-top:14px;max-width:62ch}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding:12px max(5vw,16px);white-space:nowrap;font-size:14px}
+nav a{color:var(--ink);text-decoration:none;flex:none}
+nav a:hover{color:var(--blue)}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:0;margin-top:28px}
+.plate figure{margin:0}
+.plate figcaption,.cap{font-size:14px;color:var(--mute);margin-top:8px}
+.arrow{display:grid;place-items:center;color:var(--blue)}
+.arrow svg{width:40px;height:40px}
+.unity{background:#232733;border-radius:6px;display:grid;place-items:center}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:28px}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1.1 Literata,"Noto Serif KR",serif;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.tint{background:var(--panel)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px;counter-reset:st}
+.st{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px 16px 14px}
+.st::before{counter-increment:st;content:counter(st);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;margin-bottom:10px}
+.st:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:10px;height:2px;background:var(--blue)}
+.st p{font-size:14.5px;margin:0;color:var(--mute)}
+.st code{font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.side{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bad{color:var(--red)}
+.good{color:var(--blue);font-weight:600}
+ol.fix{margin:0;padding-left:1.3em}
+ol.fix li{margin-bottom:10px}
+ol.fix b{display:block}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;font-size:13px;line-height:1.5;overflow-x:auto;margin:0}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.limits li{margin-bottom:8px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st:nth-child(2)::after{display:none}.side{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.plate{grid-template-columns:minmax(0,1fr)}.arrow{padding:6px 0}.arrow svg{transform:rotate(90deg)}.flow,.two{grid-template-columns:minmax(0,1fr)}.st::after{display:none}table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Project Reality Mapper<br>스마트폰 사진 3장으로 교실을 3D로</h1>
+    <p class="lede">갤럭시 S25 Edge로 찍은 사진과 깊이 정보를 AI가 분석해 가구의 종류·위치·크기·방향을 추정하고, Unity가 Low Poly 3D 방으로 자동 재구성합니다. 아래는 실제 교실을 스캔한 결과입니다.</p>
+
+    <div class="plate">
+      <figure>
+        <img src="img/photo_2.webp" alt="스캔한 실제 교실 사진: 책상 위 모니터와 의자, 앞쪽 벽의 대형 TV" width="960" height="540">
+        <figcaption>입력: 실제 교실 (스캔 사진 3장 중 1장)</figcaption>
+      </figure>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 20h26M24 11l9 9-9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <figure>
+        <div class="unity"><img src="img/unity_room_crop.webp" alt="Unity에서 자동 생성된 Low Poly 방: 책상 3개와 모니터, 의자 3개, 벽걸이 TV" width="928" height="850" style="max-height:440px;width:auto"></div>
+        <figcaption>출력: Unity 6에서 자동 생성된 Low Poly 방</figcaption>
+      </figure>
+    </div>
+
+    <div class="figs">
+      <div><b>3장</b><span>입력 사진 (RGB + 깊이)</span></div>
+      <div><b>11개</b><span>배치된 물체 (책상 3 · 모니터 4 · 의자 3 · TV 1)</span></div>
+      <div><b>5.5 × 5.3 m</b><span>추정한 방 크기, 천장 2.6 m</span></div>
+      <div><b>0.05–0.12 m</b><span>합성 데이터 기준 위치 오차</span></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#pipeline">처리 과정</a><a href="#fix">인식 보정</a><a href="#plan">평면도</a><a href="#stack">기술 스택</a><a href="#data">데이터 형식</a><a href="#run">실행 방법</a><a href="#limits">한계와 과제</a>
+</div></nav>
+
+<section class="band tint" id="pipeline">
+  <div class="wrap">
+    <h2>촬영부터 3D 방까지 네 단계</h2>
+    <p>무거운 3D 메시 복원(NeRF 등) 대신, 물체를 <em>인식</em>하고 깊이로 <em>위치와 크기만 측정</em>한 뒤 미리 만든 Low Poly 모델을 배치합니다. 그래서 GPU 없는 노트북에서도 동작합니다.</p>
+    <div class="flow">
+      <div class="st"><h3>스캔 (Android 앱)</h3><p>ARCore Depth API로 사진, 16비트 mm 깊이 지도, 카메라 내부 파라미터와 위치를 1~3장 저장합니다.</p></div>
+      <div class="st"><h3>전송</h3><p>같은 네트워크면 HTTP 업로드, 아니면 ZIP으로 묶어 메신저로 PC에 보냅니다. 케이블은 필요 없습니다.</p></div>
+      <div class="st"><h3>AI 분석 (Python)</h3><p>YOLO11 분할로 가구 마스크를 찾고, 깊이를 역투영해 3D 점군을 만든 뒤 Open3D로 정리하고 보정합니다. 결과는 <code>scene.json</code>입니다.</p></div>
+      <div class="st"><h3>재구성 (Unity 6)</h3><p>방 크기로 바닥과 벽을 만들고, 라벨별 Low Poly 모델을 추정 크기와 방향에 맞춰 배치합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fix">
+  <div class="wrap">
+    <h2>AI가 틀린 것을 3D 정보로 바로잡기</h2>
+    <p>기본 YOLO 모델(COCO 학습)에는 '책상' 분류가 없고, 검은 모니터를 의자나 노트북으로 자주 착각합니다. 2D 인식만 믿으면 책상은 하나도 없고, 모니터는 2 m 넘는 물체가 됩니다.</p>
+    <div class="two">
+      <figure style="margin:0"><img src="img/before_yolo_2.webp" alt="YOLO 원본 인식: 모니터를 chair와 laptop으로 오인" width="960" height="540"><figcaption class="cap"><span class="bad">보정 전</span>: YOLO 원본 결과. 오른쪽 모니터를 "chair", 앞 모니터를 "laptop"으로 인식</figcaption></figure>
+      <figure style="margin:0"><img src="img/detect_2.webp" alt="보정 후: 같은 화면을 monitor로 바꾸고 중복 chair를 제거" width="960" height="540"><figcaption class="cap"><span class="good">보정 후</span>: 3D 높이와 위치로 라벨 수정 (화살표가 바뀐 내용)</figcaption></figure>
+    </div>
+
+    <div class="scroll" style="margin-top:24px">
+      <table class="stack">
+        <thead><tr><th>물체</th><th>보정 전</th><th>보정 후</th><th>바뀐 이유</th></tr></thead>
+        <tbody>
+          <tr><td>책상</td><td class="bad">0개</td><td class="good">3개</td><td>모니터가 책상 높이에 있으면 그 아래 책상을 추론</td></tr>
+          <tr><td>모니터</td><td class="bad">tv·chair로 오인, 크기 2.3 m</td><td class="good">4개, 책상 위</td><td>책상 높이의 화면은 monitor로, 뒤쪽 벽 깊이 제거</td></tr>
+          <tr><td>의자</td><td class="bad">공중에 뜸, 높이 0.2–0.6 m</td><td class="good">3개, 바닥 위</td><td>책상에 가려진 다리까지 바닥으로 연장, 책상을 향해 회전</td></tr>
+          <tr><td>벽걸이 TV</td><td class="bad">4개로 중복</td><td class="good">1개, 앞쪽 벽</td><td>프레임 간 병합, 벽 위치에 붙임</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="plan">
+  <div class="wrap side">
+    <figure style="margin:0"><img src="img/top_view.webp" alt="위에서 본 배치도: 회색 점군 위에 책상, 모니터, 의자, TV 사각형과 촬영 위치" width="712" height="690"><figcaption class="cap">위에서 본 배치. 회색 점은 깊이 점군, 검은 삼각형은 촬영 위치입니다.</figcaption></figure>
+    <div>
+      <h2>점군에서 방의 구조를 읽어냅니다</h2>
+      <ol class="fix">
+        <li><b>벽 정렬</b>벽면의 법선 방향 분포에서 주된 벽 방향을 찾아 장면을 12.5° 돌립니다. Unity의 직사각형 방과 벽이 맞고, 책상·화면도 벽과 나란히 놓입니다.</li>
+        <li><b>바닥과 천장</b>수평면의 높이 분포로 추정합니다. 바닥이 사진 귀퉁이에만 보여도 동작합니다.</li>
+        <li><b>책상</b>책상 높이(55–95 cm)의 평평한 면을 찾고, 상판이 가려져 있으면 모니터 위치로 추론합니다. 높이는 일반 책상 범위(65–85 cm)로 제한합니다.</li>
+        <li><b>크기와 방향</b>깊이 지도가 사진보다 6배 거칠어 물체 가장자리에 배경이 섞입니다. 이를 걸러낸 뒤 회전 사각형으로 크기와 방향을 구합니다.</li>
+        <li><b>정리</b>여러 장에서 같은 물체는 하나로 합치고, 의자가 책상과 겹치면 밖으로 밀어냅니다.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="stack">
+  <div class="wrap">
+    <h2>기술 스택</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>구분</th><th>사용 기술</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td>모바일 스캐너</td><td>Unity 6 (6000.0.84f1), AR Foundation 6, ARCore Depth API</td><td>사진, 깊이, 카메라 자세 촬영 (Galaxy S25 Edge)</td></tr>
+          <tr><td>2D 인식</td><td>Ultralytics YOLO11n-seg</td><td>가구 인스턴스 분할 (CPU 추론)</td></tr>
+          <tr><td>3D 분석</td><td>OpenCV, Open3D, NumPy</td><td>역투영, 이상치 제거, 법선·평면·벽 분석</td></tr>
+          <tr><td>통신</td><td>FastAPI, Uvicorn, ZIP</td><td>앱 설치 페이지, 스캔 업로드, ZIP 가져오기</td></tr>
+          <tr><td>3D 뷰어</td><td>Unity 6, ScriptableObject 프리팹 카탈로그</td><td>JSON을 읽어 방과 가구 8종 자동 배치</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="data">
+  <div class="wrap two">
+    <div>
+      <h2>AI와 Unity를 잇는 한 장의 JSON</h2>
+      <p>좌표는 처음부터 Unity 월드 좌표(미터, Y가 위)로 계산합니다. 그래서 Unity는 값을 그대로 <code>transform</code>에 넣기만 하면 됩니다.</p>
+      <p><code>position</code>은 물체 바닥 중심, <code>size</code>는 가로·높이·깊이, <code>yaw_deg</code>는 Y축 회전입니다. <code>inferred</code>는 직접 보이지 않고 추론한 물체에 붙습니다.</p>
+    </div>
+<pre><code>{
+  "schema_version": "1.1",
+  "room_bounds": { "width": 5.48, "height": 2.59,
+                   "depth": 5.28, "floor_y": -0.333 },
+  "alignment_yaw_deg": 12.5,
+  "objects": [
+    { "label": "monitor", "confidence": 0.86,
+      "position": [0.334, 0.517, 2.153],
+      "yaw_deg": 0.0, "size": [0.533, 0.521, 0.166] },
+    { "label": "desk", "inferred": true,
+      "position": [0.3, -0.333, 1.981],
+      "yaw_deg": 0.0, "size": [1.2, 0.85, 0.65] }
+  ]
+}</code></pre>
+  </div>
+</section>
+
+<section class="band" id="run">
+  <div class="wrap two">
+    <div>
+      <h2>실행 방법</h2>
+      <ol class="fix">
+        <li><b>앱 설치</b>APK를 메신저로 폰에 보내 설치합니다 (USB 불필요).</li>
+        <li><b>스캔</b>폰을 20–30 cm 천천히 움직인 뒤 CAPTURE 1~3번, ZIP으로 PC에 공유합니다.</li>
+        <li><b>분석</b>PC에서 <code>run_upload_server.bat</code> 실행 후 웹 페이지에 ZIP을 올립니다. 인식 결과 이미지가 바로 표시됩니다.</li>
+        <li><b>3D 확인</b>Unity에서 <code>02_RoomMapper</code> 씬을 Play합니다. 우클릭 드래그로 회전, WASD로 이동합니다.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>사진별 인식 결과</h2>
+      <img src="img/detect_1.webp" alt="두 번째 사진의 인식 결과" width="960" height="540" loading="lazy">
+      <p class="cap">두 번째 사진. 세 장 모두 같은 방식으로 분석해 합칩니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="limits">
+  <div class="wrap">
+    <h2>한계와 다음 과제</h2>
+    <ul class="limits">
+      <li><b>먼 거리 깊이:</b> 같은 TV가 사진마다 4.3 m, 4.8 m, 6.0 m로 측정됐습니다. ARCore 깊이는 4–5 m를 넘으면 흔들리므로 1–4 m 거리에서 촬영해야 합니다.</li>
+      <li><b>추론한 책상:</b> 상판이 가려진 책상은 표준 크기(1.2 × 0.65 m)로 놓입니다. 이어 붙은 긴 책상은 그대로 재현되지 않습니다.</li>
+      <li><b>인식 모델:</b> 가장 작은 YOLO11n을 써서 오인식이 많습니다. 더 큰 모델이나 "desk", "monitor"를 직접 찾는 개방형 모델(YOLOE)로 바꾸면 개선될 것으로 예상합니다.</li>
+      <li><b>모델 종류:</b> 가구 8종(의자, 책상, 모니터, TV, 침대, 소파, 화분, 기타)만 배치합니다.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">
+  <p>Project Reality Mapper · 학교 과제용 경량 프로토타입 · 스캔 기기 Samsung Galaxy S25 Edge (SM-S937N) · 분석 환경 Python 3.11 (CPU), Unity 6000.0.84f1</p>
+</div></footer>
+
+</body>
+</html>

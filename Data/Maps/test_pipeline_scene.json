@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.1",
+  "scan_id": "sample_room_01",
+  "room_bounds": {
+    "width": 4.8,
+    "height": 2.7,
+    "depth": 3.3,
+    "center_x": -0.01,
+    "center_z": 3.125,
+    "floor_y": 0.431
+  },
+  "alignment_yaw_deg": 0.0,
+  "objects": [
+    {
+      "id": "obj_001",
+      "label": "couch",
+      "confidence": 0.923,
+      "position": [
+        -0.663,
+        0.431,
+        2.326
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        1.202,
+        0.7,
+        0.896
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_002",
+      "label": "chair",
+      "confidence": 0.658,
+      "position": [
+        -1.497,
+        0.431,
+        2.763
+      ],
+      "yaw_deg": 50.2,
+      "size": [
+        0.42,
+        0.8,
+        0.42
+      ],
+      "source_frames": 1
+    },
+    {
+      "id": "obj_003",
+      "label": "chair",
+      "confidence": 0.472,
+      "position": [
+        -0.701,
+        0.431,
+        2.901
+      ],
+      "yaw_deg": 0.0,
+      "size": [
+        0.42,
+        0.8,
+        0.42
+      ],
+      "source_frames": 1
+    }
+  ]
+}
